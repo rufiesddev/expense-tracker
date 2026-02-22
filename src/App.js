@@ -1,23 +1,45 @@
-import logo from './logo.svg';
+import { useState } from 'react';
+import ExpenseForm from './ExpenseForm';
+import ExpenseList from './ExpenseList';
+import ExpenseTotal from './ExpenseTotal';
 import './App.css';
 
 function App() {
+  const [expenses, setExpenses] = useState([]);
+  const [filter, setFilter] = useState('All');
+
+  function handleAddExpense(expense) {
+    setExpenses([...expenses, expense]);
+  }
+
+  function handleDeleteExpense(id) {
+    setExpenses(expenses.filter((expense) => expense.id !== id));
+  }
+
+  const filteredExpenses = filter === 'All'
+    ? expenses
+    : expenses.filter((expense) => expense.category === filter);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app">
+      <h1>Expense Tracker</h1>
+
+      <ExpenseForm onAddExpense={handleAddExpense} />
+
+      <div className="filter-bar">
+        {['All', 'Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Other'].map((cat) => (
+          <button
+            key={cat}
+            className={filter === cat ? 'filter-btn active' : 'filter-btn'}
+            onClick={() => setFilter(cat)}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <ExpenseTotal expenses={expenses} />
+      <ExpenseList expenses={filteredExpenses} onDeleteExpense={handleDeleteExpense} />
     </div>
   );
 }
